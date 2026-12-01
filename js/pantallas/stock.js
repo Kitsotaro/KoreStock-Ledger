@@ -194,8 +194,9 @@ function filaStockHTML(p) {
         ${tablaPreciosStock(p, e, eq, presentaciones)}
       </div>
       ${empaques.length ? html`<div class="grupo-detalle"><div class="grupo-detalle-titulo">${seguro(icono('lote', 'icono-sm'))}Empaques registrados</div>
+        <p class="t-pequeno t-secundario" style="margin:0 0 var(--e-2)">Son las formas de comprar y vender este producto. Quitar un empaque no borra el producto.</p>
         ${empaques.map(x => html`<div class="par-dato con-icono"><span class="crece">${x.nombre} de ${formatearNumero(x.unidades)} ${pluralUnidad(x.nivelInferior, x.unidades)}</span>
-          <button type="button" class="boton boton-texto boton-sm peligro" data-accion="quitar-empaque" data-equiv="${x.idEquiv}" aria-label="Quitar ${x.nombre} de ${formatearNumero(x.unidades)}">Quitar</button></div>`)}
+          <button type="button" class="boton boton-texto boton-sm" data-accion="quitar-empaque" data-equiv="${x.idEquiv}" aria-label="Quitar solo el empaque ${x.nombre} de ${formatearNumero(x.unidades)}">Quitar solo el empaque</button></div>`)}
       </div>` : ''}
       <div class="grupo-detalle"><div class="grupo-detalle-titulo">${seguro(icono('identificador', 'icono-sm'))}Producto</div>
         ${eq ? par('lote', 'Empaque habitual', `${eq.nombre} de ${formatearNumero(eq.unidades)}`) : ''}
@@ -209,7 +210,7 @@ function filaStockHTML(p) {
         <button type="button" class="boton boton-entrada boton-sm" data-accion="mas-entrada" data-id="${p.idProducto}">${seguro(icono('entrada', 'icono-sm'))}Entrada</button>
         ${tieneSabores ? html`<button type="button" class="boton boton-secundario boton-sm" data-accion="reasignar" data-id="${p.idProducto}">${seguro(icono('sabor', 'icono-sm'))}Repartir sabores</button>
         <button type="button" class="boton boton-secundario boton-sm" data-accion="quitar-sabor" data-id="${p.idProducto}">${seguro(icono('cerrar', 'icono-sm'))}Quitar sabor</button>` : ''}
-        <button type="button" class="boton ${p.estado === ESTADOS.OBSOLETO ? 'boton-secundario' : 'boton-peligro boton-obsoleto'} boton-sm" data-accion="obsoleto" data-id="${p.idProducto}">${p.estado === ESTADOS.OBSOLETO ? 'Reactivar' : 'Marcar obsoleto'}</button>
+        <button type="button" class="boton ${p.estado === ESTADOS.OBSOLETO ? 'boton-aviso' : 'boton-peligro boton-obsoleto'} boton-sm" data-accion="obsoleto" data-id="${p.idProducto}">${p.estado === ESTADOS.OBSOLETO ? 'Reactivar' : 'Marcar obsoleto'}</button>
       </div>
     </div>
   </details>`;
@@ -367,7 +368,9 @@ const accionesStock = {
     const e = Almacen.hojas.EQUIVALENCIAS.find(x => x.idEquiv === Number(b.dataset.equiv));
     if (!e) return;
     const texto = `${e.nombre} de ${formatearNumero(e.unidades)} ${pluralUnidad(e.nivelInferior, e.unidades)}`;
-    const ok = await confirmar({ titulo: '¿Quitar este empaque?', mensaje: `«${texto}» deja de ofrecerse en Entrada y Venta. Tu stock, tus compras y tus ventas no cambian.`, textoConfirmar: 'Quitar', peligro: true });
+    const fila = b.closest('[data-id]');
+    const prod = fila ? Almacen.producto(fila.dataset.id) : null;
+    const ok = await confirmar({ titulo: '¿Quitar solo este empaque?', mensaje: `«${texto}» deja de ofrecerse como forma de comprar o vender en Entrada y Venta.\n\n${prod ? `El producto «${nombreProducto(prod)}» no desaparece: sigue en Stock` : 'El producto no desaparece: sigue en Stock'}, y tu stock, tus compras y tus ventas no cambian.\n\nSi lo que buscas es que el producto deje de aparecer, lo indicado es «Marcar obsoleto», en este mismo producto.`, textoConfirmar: 'Quitar solo el empaque', aviso: true });
     if (!ok) return;
     let op;
     try { op = operacionQuitarEquivalencia(e.idEquiv); } catch (err) { avisar(err.message); return; }

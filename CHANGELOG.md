@@ -6,7 +6,11 @@
 - Títulos de Stock y del Dashboard: una sola línea que se desliza con el dedo, con degradado donde hay más texto y regreso suave al inicio. La tarjeta ya no se ensancha ni esconde botones.
 - Producto nuevo: aviso azul más claro («digitar… dentro de cada recuadro»), «unidad mínima al vender» explicada mejor, y costo/precio vacíos con placeholder en vez de «0.00».
 - Bodega: «Marcar obsoleto» en rojo llamativo. Bonificadas: texto aclarado («piezas sueltas, no cajas»).
-- No se tocó ningún cálculo. Lo pendiente quedó en ideas.md.
+- Todos los campos: el cero se muestra como placeholder gris; al escribir y volver a tocar no se limpia, y al borrar todo vuelve el cero.
+- Venta y Entrada en lote: con la lista armada y otro producto a medias, el botón verde es «Agregar al ticket / a la factura» (con «Cancelar este producto»); «Cobrar / Guardar» vuelve al terminar y toma solo lo de la lista.
+- Stock: «Reactivar» en naranja; «Quitar empaque» explicado (no borra el producto; para eso, «Marcar obsoleto»).
+- Título deslizable en el selector de producto, tickets, Gastos, Combustible, Clientes y Panorama.
+- No se tocó ningún cálculo. Lo pendiente quedó en ideas.md y checklist-korestock.md.
 
 ## v3.0.28 — 2026-11-04
 

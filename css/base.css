@@ -85,3 +85,4 @@ body[data-modo="pro"] [data-solo-modo]:not([data-solo-modo~="pro"]) { display: n
   mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-izq), #000 calc(100% - var(--fade-der)), transparent 100%);
 }
 .t-desliza::-webkit-scrollbar { display: none; }
+.en-linea > .t-desliza, .fila-separada > .t-desliza { flex: 1 1 0; min-width: 0; }

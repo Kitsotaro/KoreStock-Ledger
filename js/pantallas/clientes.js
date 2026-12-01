@@ -102,7 +102,7 @@ function filaClienteHTML(c, d, dias, limite) {
   return html`<details class="desplegable">
     <summary class="fila-lista">
       <span class="avatar-cliente" aria-hidden="true">${iniciales}</span>
-      <div class="crece"><div class="titulo recortar">${c.nombre}${c.estado === ESTADOS.INACTIVO ? html` <span class="insignia">Inactivo</span>` : ''}</div>
+      <div class="crece"><div class="titulo t-desliza">${c.nombre}${c.estado === ESTADOS.INACTIVO ? html` <span class="insignia">Inactivo</span>` : ''}</div>
         <div class="sub ${dias !== null && dias >= limite ? 't-aviso' : ''}">${textoDias}</div></div>
       ${d ? html`<span class="monto">${formatearDinero(d.total)}</span>` : ''}
       ${seguro(icono('chevron-abajo', 'icono-sm chevron'))}

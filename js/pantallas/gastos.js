@@ -90,7 +90,7 @@ function pintarListaGastos() {
     <div class="cifra-tarjeta"><div class="etiqueta">Gastos del período</div><div class="valor">${formatearDinero(total)}</div><div class="comparacion igual">${validos.length} ${pluralizar(validos.length, 'registro')}</div>
       ${seguro(anilloGastosHTML(categorias, total))}</div>
     <div class="cifra-tarjeta por-categoria"><div class="etiqueta">Por categoría</div>
-      ${categorias.slice(0, 4).map(([c, m], i) => { const pct = total ? m / total * 100 : 0; return html`<div class="cat-gasto"><div class="fila-separada"><span class="recortar">${c}</span><span class="cifra">${pct.toFixed(0)} %</span></div>
+      ${categorias.slice(0, 4).map(([c, m], i) => { const pct = total ? m / total * 100 : 0; return html`<div class="cat-gasto"><div class="fila-separada"><span class="t-desliza">${c}</span><span class="cifra">${pct.toFixed(0)} %</span></div>
         <div class="mini-barra"><span style="width:${Math.max(2, pct).toFixed(0)}%;background:var(--grafico-${i + 1})"></span></div></div>`; })}
       ${categorias.length > 4 ? html`<div class="t-mini t-tenue">y ${categorias.length - 4} más</div>` : ''}</div>`.texto : '';
   // Lista por día (Hoy, Ayer, «lun 20 oct») con el total gastado ese día.
@@ -138,8 +138,8 @@ function filaGastoHTML(g) {
   return html`<details class="desplegable">
     <summary class="fila-lista ${anulado ? 'anulada' : ''}">
       <span class="icono-gasto">${seguro(icono(iconoGasto(g.categoria), 'icono-sm'))}</span>
-      <div class="crece"><div class="titulo recortar">${g.categoria}${anulado ? html` <span class="insignia anulada">Anulado</span>` : ''}</div>
-        <div class="sub recortar">${g.descripcion || g.folio}</div></div>
+      <div class="crece"><div class="titulo t-desliza">${g.categoria}${anulado ? html` <span class="insignia anulada">Anulado</span>` : ''}</div>
+        <div class="sub t-desliza">${g.descripcion || g.folio}</div></div>
       <span class="monto">${formatearDinero(g.monto)}</span>
       ${seguro(icono('chevron-abajo', 'icono-sm chevron'))}
     </summary>

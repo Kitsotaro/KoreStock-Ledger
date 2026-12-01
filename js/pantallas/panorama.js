@@ -164,19 +164,19 @@ function pintarPanorama() {
   pintarPaginado({ contenedor: $('[data-lista="roi"]', cuerpo), items: roiFilas, tope: 20,
     vacio: html`<p class="t-tenue t-pequeno">Sin compras ni ventas en el período.</p>`,
     pintarItem: (x) => { const [c, i, t] = claseRoi(x.d.roi); return html`<div class="fila-roi">
-      <div class="fila-separada"><span class="titulo recortar">${nombreProducto(x.p)}${x.p.estado === ESTADOS.OBSOLETO ? html` <span class="insignia">Obsoleto</span>` : ''}</span><strong class="cifra semaforo ${c}" title="${t}">${seguro(icono(i))}${x.d.roi.toFixed(1)} %</strong></div>
+      <div class="fila-separada"><span class="titulo t-desliza">${nombreProducto(x.p)}${x.p.estado === ESTADOS.OBSOLETO ? html` <span class="insignia">Obsoleto</span>` : ''}</span><strong class="cifra semaforo ${c}" title="${t}">${seguro(icono(i))}${x.d.roi.toFixed(1)} %</strong></div>
       <div class="mini-barra"><span class="fondo-${c}" style="width:${Math.max(2, Math.min(100, roiMax > 0 ? x.d.roi / roiMax * 100 : 0)).toFixed(0)}%"></span></div>
       <div class="sub">Invertiste ${formatearDinero(x.d.inversion)} · ganaste ${formatearDinero(x.d.ganancia)}</div>
       <div class="sub">${x.rotacion === null ? 'Sin stock para comparar' : `Vendió ${formatearNumero(x.d.unidadesVendidas)} · quedan ${formatearNumero(Almacen.stock(x.p.idProducto))} · rotación ${x.rotacion.toFixed(1)}×`}</div>
     </div>`; } });
   pintarPaginado({ contenedor: $('[data-lista="proyeccion"]', cuerpo), items: proyFilas, tope: 20,
     vacio: html`<p class="t-tenue t-pequeno">Sin ventas en la ventana elegida.</p>`,
-    pintarItem: (x) => { const [c, i, t] = claseProy(x.d.diasRestantes); return html`<div class="fila-lista"><div class="crece"><div class="titulo recortar">${nombreProducto(x.p)}</div>
+    pintarItem: (x) => { const [c, i, t] = claseProy(x.d.diasRestantes); return html`<div class="fila-lista"><div class="crece"><div class="titulo t-desliza">${nombreProducto(x.p)}</div>
       <div class="sub">${describirCantidad(x.p.idProducto, Almacen.stock(x.p.idProducto))} · vende ${x.d.ritmoDiario.toFixed(1)} al día</div><span class="semaforo ${c}">${seguro(icono(i))}${t}</span></div>
       <div class="lado"><div class="monto${Math.floor(x.d.diasRestantes) < 1 ? ' t-peligro' : ''}">${Math.floor(x.d.diasRestantes) < 1 ? 'Hoy' : `${Math.floor(x.d.diasRestantes)} d`}</div></div></div>`; } });
   pintarPaginado({ contenedor: $('[data-lista="cpp"]', cuerpo), items: cppFilas, tope: 20,
     vacio: html`<p class="t-tenue t-pequeno">Sin productos.</p>`,
-    pintarItem: (x) => html`<div class="fila-lista"><div class="crece"><div class="titulo recortar">${nombreProducto(x.p)}</div>
+    pintarItem: (x) => html`<div class="fila-lista"><div class="crece"><div class="titulo t-desliza">${nombreProducto(x.p)}</div>
       <div class="sub">${describirCantidad(x.p.idProducto, x.e.stock)} · en bodega ${formatearDinero(redondearCentavo(x.e.fondo))}</div></div>
       ${(() => { const eqp = Almacen.empaqueMayor(x.p.idProducto); return eqp
         ? html`<div class="lado"><div class="monto">${formatearDinero(multiplicarDinero(x.e.cpp, eqp.unidades))}<span class="sub"> /${String(eqp.nombre).toLowerCase()}</span></div><div class="sub">${formatearDinero(x.e.cpp, { detalle: true })} /${x.p.unidadBase}</div></div>`

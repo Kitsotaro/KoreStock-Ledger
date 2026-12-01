@@ -669,7 +669,7 @@ function pintarCarritoEntrada() {
       <div class="tarjeta-titulo"><h2>${seguro(icono('factura', 'icono-sm'))} Factura · ${entrada.carrito.length} ${pluralizar(entrada.carrito.length, 'producto')}</h2>
         <button type="button" class="boton boton-texto boton-sm peligro" data-accion="vaciar-entrada">Vaciar</button></div>
       <ul class="lista">${entrada.carrito.map((l, i) => html`
-        <li class="fila-lista"><div class="crece"><div class="titulo recortar">${l._nombre}${l.nuevo ? html` <span class="insignia nuevo">Nuevo</span>` : ''}</div><div class="sub">${l._descripcion}</div></div>
+        <li class="fila-lista"><div class="crece"><div class="titulo t-desliza">${l._nombre}${l.nuevo ? html` <span class="insignia nuevo">Nuevo</span>` : ''}</div><div class="sub">${l._descripcion}</div></div>
           <span class="monto">${formatearDinero(l.totalPagado)}</span>
           <button type="button" class="boton boton-icono" data-accion="quitar-linea-entrada" data-i="${i}" aria-label="Quitar">${seguro(icono('cerrar', 'icono-sm'))}</button></li>`)}</ul>
     </div>`.texto;
@@ -687,6 +687,14 @@ function pintarPieEntrada() {
   const pie = $('#entrada-pie', entrada.el); if (!pie) return;
   const hay = !!(entrada.producto || entrada.nuevo);
   if (!hay && !entrada.carrito.length) { pie.innerHTML = ''; return; }
+  // Con la factura armada y otro producto a medias, el verde es «Agregar a la factura»: se comprueba
+  // la lista antes de guardar. «Guardar entrada» vuelve cuando no hay producto a medias.
+  if (hay && entrada.carrito.length) {
+    pie.innerHTML = html`<button type="button" class="boton boton-entrada boton-grande boton-bloque ${cambioImportanteEntrada() ? 'boton-aviso' : ''}" id="entrada-agregar-factura" data-accion="agregar-entrada">${seguro(icono('mas'))}<span>Agregar a la factura</span></button>
+      <button type="button" class="boton boton-secundario boton-bloque" data-accion="cancelar-producto-entrada">${seguro(icono('cerrar', 'icono-sm'))}Cancelar este producto</button>`.texto;
+    pintarIconos(pie);
+    return;
+  }
   pie.innerHTML = html`${hay ? html`<button type="button" class="boton boton-secundario boton-bloque" data-accion="agregar-entrada">${seguro(icono('mas', 'icono-sm'))}Agregar otro producto</button>` : ''}
     <button type="button" class="boton boton-entrada boton-grande boton-bloque ${cambioImportanteEntrada() ? 'boton-aviso' : ''}" data-accion="guardar-entrada">${seguro(icono('entrada'))}<span>Guardar entrada · ${formatearDinero(totalGuardarEntrada())}</span></button>`.texto;
   pintarIconos(pie);
@@ -697,6 +705,7 @@ const accionesEntrada = {
   'producto-nuevo': () => empezarProductoNuevo(''),
   'quitar-producto-entrada': () => { entrada.producto = null; pintarProductoEntrada(); },
   'cancelar-nuevo': () => { entrada.nuevo = null; pintarProductoEntrada(); },
+  'cancelar-producto-entrada': () => { entrada.producto = null; entrada.nuevo = null; pintarProductoEntrada(); },
   'alternar-nivel': () => {
     // «Cada caja trae otros empaques adentro»: el empaque actual pasa a ser
     // el de adentro y el mayor queda por escribir (sin nombres inventados).
@@ -742,10 +751,11 @@ async function guardarEntradaUI(boton) {
 }
 
 async function guardarEntradaUIInterno(boton, ficha) {
-  const error = (entrada.producto || entrada.nuevo) ? validarNuevo() : '';
+  // Con la factura armada se guarda solo la lista; el producto a medias no entra (se agrega o se cancela antes).
+  const error = (!entrada.carrito.length && (entrada.producto || entrada.nuevo)) ? validarNuevo() : '';
   if (error) { mostrarDialogo({ titulo: 'Falta un dato', mensaje: error }); return; }
   const actual = lineaActualEntrada();
-  const lineas = entrada.carrito.concat(actual ? [actual] : []);
+  const lineas = entrada.carrito.length ? entrada.carrito.slice() : (actual ? [actual] : []);
   if (!lineas.length) { avisar('Indica cuánto compraste.'); return; }
   // Con varios productos (o algún costo $0) se confirma antes: el botón se puede tocar por error.
   // Dos casos que merecen confirmación: solo bonificadas (sin compra) o compra con costo $0.

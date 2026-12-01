@@ -261,6 +261,8 @@ function actualizarCifrasVenta() {
   if (cobrar) cobrar.lastChild.textContent = `Cobrar ${formatearDinero(venta.total)}`;
   const barra = $('#venta-cobrar-carrito', venta.el);
   if (barra) barra.lastChild.textContent = `Cobrar ${formatearDinero(totalTicketVenta())}`;
+  const agregarTicket = $('#venta-agregar-ticket', pie);
+  if (agregarTicket) agregarTicket.lastChild.textContent = `Agregar al ticket · ${formatearDinero(venta.total)}`;
 }
 
 function lineaActualVenta() {
@@ -285,7 +287,7 @@ function pintarCarritoVenta() {
         <button type="button" class="boton boton-texto boton-sm peligro" data-accion="vaciar-carrito">Vaciar</button></div>
       <ul class="lista">
         ${venta.carrito.map((l, i) => { const p = Almacen.producto(l.idProducto); return html`
-          <li class="fila-lista"><div class="crece"><div class="titulo recortar">${nombreProducto(p, { conVariante: false })}${l.variante ? html` · ${l.variante}` : ''}</div>
+          <li class="fila-lista"><div class="crece"><div class="titulo t-desliza">${nombreProducto(p, { conVariante: false })}${l.variante ? html` · ${l.variante}` : ''}</div>
             <div class="sub">${formatearNumero(l.cantidad)} ${pluralUnidad(p.unidadBase, l.cantidad)}${l.etiqueta ? html` (${l.etiqueta})` : ''}</div></div>
             <span class="monto">${formatearDinero(l.totalCobrado)}</span>
             <button type="button" class="boton boton-icono" data-accion="quitar-linea" data-i="${i}" aria-label="Quitar">${seguro(icono('cerrar', 'icono-sm'))}</button></li>`; })}
@@ -302,6 +304,15 @@ function pintarPieVenta() {
   const p = venta.producto;
   if (!p && !venta.carrito.length) { pie.innerHTML = ''; actualizarClienteVenta(); return; }
   const valido = !!p && venta.cantidad > 0 && venta.cantidad <= redondearCantidad(Almacen.stock(p.idProducto) - enCarrito(p.idProducto)) && (p.decimales || Number.isInteger(venta.cantidad));
+  // Con el ticket armado y otro producto a medias, el botón verde es «Agregar al ticket»: así se
+  // comprueba la lista antes de cobrar. «Cobrar» vuelve cuando no hay producto a medias y cobra solo la lista.
+  if (p && venta.carrito.length) {
+    pie.innerHTML = html`<button type="button" class="boton boton-venta boton-grande boton-bloque" id="venta-agregar-ticket" data-accion="agregar-carrito" ${valido ? '' : 'disabled'}>${seguro(icono('mas'))}<span>Agregar al ticket · ${formatearDinero(venta.total)}</span></button>
+      <button type="button" class="boton boton-secundario boton-bloque" data-accion="quitar-producto">${seguro(icono('cerrar', 'icono-sm'))}Cancelar este producto</button>`.texto;
+    pintarIconos(pie);
+    actualizarClienteVenta();
+    return;
+  }
   const cobrar = venta.carrito.length
     ? html`<button type="button" class="boton boton-venta boton-grande boton-bloque" id="venta-cobrar-carrito" data-accion="cobrar">${seguro(icono('billete'))}<span>Cobrar ${formatearDinero(totalTicketVenta())}</span></button>`
     : html`<button type="button" class="boton boton-venta boton-grande boton-bloque" data-accion="cobrar" ${valido ? '' : 'disabled'}>${seguro(icono('billete'))}Cobrar ${formatearDinero(venta.total)}</button>`;
@@ -379,7 +390,8 @@ async function cobrarVenta(boton) {
 
 async function cobrarVentaInterno(boton, ficha) {
   const actual = lineaActualVenta();
-  const lineas = venta.carrito.concat(actual ? [actual] : []);
+  // Con el ticket armado se cobra solo la lista; el producto a medias no entra (se agrega o se cancela antes).
+  const lineas = venta.carrito.length ? venta.carrito.slice() : (actual ? [actual] : []);
   if (!lineas.length) return;
   let prep;
   try { prep = prepararVenta({ lineas, fecha: venta.fecha || obtenerFechaLocal(), idCliente: venta.idCliente }); }

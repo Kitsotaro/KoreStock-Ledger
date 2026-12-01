@@ -144,8 +144,8 @@ function filaCargaHTML(c, r) {
   return html`<details class="desplegable">
     <summary class="fila-lista ${anulada ? 'anulada' : ''}">
       <span class="icono-gasto">${seguro(icono('combustible', 'icono-sm'))}</span>
-      <div class="crece"><div class="titulo recortar">${formatearNumero(gal)} ${pluralizar(gal, 'galón', 'galones')}${r.rendimiento ? html` · ${r.rendimiento.toFixed(1)} km/gal` : ''}${anulada ? html` <span class="insignia anulada">Anulada</span>` : ''}</div>
-        <div class="sub recortar">${c.placa} · ${formatearNumero(c.odometro)} km</div></div>
+      <div class="crece"><div class="titulo t-desliza">${formatearNumero(gal)} ${pluralizar(gal, 'galón', 'galones')}${r.rendimiento ? html` · ${r.rendimiento.toFixed(1)} km/gal` : ''}${anulada ? html` <span class="insignia anulada">Anulada</span>` : ''}</div>
+        <div class="sub t-desliza">${c.placa} · ${formatearNumero(c.odometro)} km</div></div>
       <span class="monto">${formatearDinero(c.monto)}</span>
       ${seguro(icono('chevron-abajo', 'icono-sm chevron'))}
     </summary>

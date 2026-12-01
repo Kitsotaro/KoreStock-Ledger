@@ -46,10 +46,10 @@ function filaProductoHTML(p, q) {
   const orden = busca ? sabores.slice().sort((a, b) => (normalizarIdentidad(b).includes(busca) ? 1 : 0) - (normalizarIdentidad(a).includes(busca) ? 1 : 0)) : sabores;
   const textoSabores = orden.length ? `${orden.slice(0, 2).join(', ')}${orden.length > 2 ? '…' : ''}` : '';
   const empaques = textoEmpaquesProducto(p);
-  return html`<div class="crece"><div class="recortar t-fuerte">${nombreProducto(p, { conVariante: false })}</div>
+  return html`<div class="crece"><div class="t-desliza t-fuerte">${nombreProducto(p, { conVariante: false })}</div>
     <div class="sub">${p.sku} · ${describirCantidad(p.idProducto, e.stock)}</div>
-    ${empaques ? html`<div class="sub en-linea">${seguro(icono('caja', 'icono-sm'))}<span class="recortar">${empaques}</span></div>` : ''}
-    ${textoSabores ? html`<div class="sub en-linea">${seguro(icono('sabor', 'icono-sm'))}<span class="recortar">${textoSabores}</span></div>` : ''}</div>
+    ${empaques ? html`<div class="sub en-linea">${seguro(icono('caja', 'icono-sm'))}<span class="t-desliza">${empaques}</span></div>` : ''}
+    ${textoSabores ? html`<div class="sub en-linea">${seguro(icono('sabor', 'icono-sm'))}<span class="t-desliza">${textoSabores}</span></div>` : ''}</div>
     <span class="cifra t-pequeno">${formatearDinero(p.precio)}</span>`;
 }
 
