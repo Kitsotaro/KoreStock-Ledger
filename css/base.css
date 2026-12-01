@@ -74,3 +74,14 @@ table { border-collapse: collapse; width: 100%; }
 body[data-modo="bodega"] [data-solo-modo]:not([data-solo-modo~="bodega"]) { display: none !important; }
 body[data-modo="tienda"] [data-solo-modo]:not([data-solo-modo~="tienda"]) { display: none !important; }
 body[data-modo="pro"] [data-solo-modo]:not([data-solo-modo~="pro"]) { display: none !important; }
+
+/* Títulos de una sola línea que se deslizan con el dedo (ver js/ui/titulo-deslizable.js).
+   El borde con más texto se difumina; los botones vecinos se quedan siempre a la vista. */
+.t-desliza {
+  display: block; min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; white-space: nowrap;
+  scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+  --fade-izq: 0px; --fade-der: 0px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-izq), #000 calc(100% - var(--fade-der)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-izq), #000 calc(100% - var(--fade-der)), transparent 100%);
+}
+.t-desliza::-webkit-scrollbar { display: none; }

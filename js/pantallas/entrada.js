@@ -301,7 +301,7 @@ function formularioNuevo() {
     <div class="tarjeta columna" id="formulario-nuevo">
       <div class="fila-separada"><h2 class="fila">${seguro(icono('etiqueta-nueva', 'icono-sm'))} Producto nuevo</h2>
         <button type="button" class="boton boton-icono" data-accion="cancelar-nuevo" aria-label="Cancelar">${seguro(icono('cerrar', 'icono-sm'))}</button></div>
-      <span class="franja info-color">${seguro(icono('info', 'icono-sm'))}Estás creando un producto que no existe en tu catálogo. Al guardar la entrada quedará registrado y marcado como «Nuevo».</span>
+      <span class="franja info-color">${seguro(icono('info', 'icono-sm'))}Aquí puedes digitar los datos de tu producto nuevo: escribe dentro de cada recuadro. Al guardar la entrada queda registrado y marcado como «Nuevo».</span>
       <div class="rejilla-campos">
         ${campo('nuevo-marca', 'Marca', n.marca, { lista: 'lista-marcas', obligatorio: true, placeholder: 'Catalana', campoCat: 'marca' })}
         ${campo('nuevo-linea', 'Producto', n.linea, { lista: 'lista-lineas', obligatorio: true, placeholder: 'Huevo grande', campoCat: 'linea' })}
@@ -309,7 +309,7 @@ function formularioNuevo() {
         ${campo('nuevo-volumen', 'Contenido', n.volumen, { lista: 'lista-volumenes', placeholder: '500 ml, 30 g, grande', ayuda: 'El tamaño de una unidad, no cuántas trae la caja.', campoCat: 'volumen' })}
       </div>
       ${campo('nuevo-empaque', 'Tipo de empaque', n.tipoEmpaque, { lista: 'lista-empaques', obligatorio: true, placeholder: 'Caja, fardo, bolsa', campoCat: 'tipoEmpaque', ayuda: 'Cómo te llega o lo guardas en bodega.' })}
-      ${campo('nuevo-unidad', '¿Cómo lo cuentas al vender?', n.unidadBase, { lista: 'lista-unidades', obligatorio: true, placeholder: 'huevo, lata, botella, libra', ayuda: 'Es la unidad más pequeña que vendes. El stock se lleva en esta unidad.' })}
+      ${campo('nuevo-unidad', '¿Cuál es la unidad mínima al vender?', n.unidadBase, { lista: 'lista-unidades', obligatorio: true, placeholder: 'huevo, lata, botella, libra', ayuda: 'Aquí va la pieza suelta que sale del empaque (huevo, lata, botella…), no la caja ni el cartón. El stock se lleva en esta unidad.' })}
       <details class="desplegable" ${entrada.masDatos ? 'open' : ''}>
         <summary class="fila t-pequeno">${seguro(icono('ajustes', 'icono-sm'))}<span class="crece">Más datos <span class="t-tenue">(opcional)</span></span>${seguro(icono('chevron-abajo', 'icono-sm chevron'))}</summary>
         <div class="columna" style="padding-top:var(--e-3)">
@@ -377,7 +377,7 @@ function pintarProductoEntradaSinFoco() {
   // Modo editor de un producto existente: costo y precio se editan en su propia tarjeta (arriba).
   const editorArriba = !!p && entrada.editor;
   const campoPrecio = (opcional) => html`<div class="campo"><label for="entrada-precio">Precio de venta al consumidor por ${compra}${opcional ? html` <span class="t-tenue">(opcional)</span>` : ''}</label>
-          <div class="control ${cambiaPrecio ? 'precio-cambiado' : ''}"><span class="prefijo">$</span><input id="entrada-precio" value="${valorCampoDinero(multiplicarDinero(precio, fc))}"></div>
+          <div class="control ${cambiaPrecio ? 'precio-cambiado' : ''}"><span class="prefijo">$</span><input id="entrada-precio" value="${valorCampoDineroOVacio(multiplicarDinero(precio, fc))}" placeholder="0.00" inputmode="decimal"></div>
           ${cambiaPrecio ? html`<span class="franja aviso-color">${seguro(icono('advertencia', 'icono-sm'))}Cambiará el precio de venta de ${formatearDinero(p.precio)} a ${formatearDinero(entrada.precioNuevo)} por ${unidad}. Aplica a ventas nuevas.</span>` : ''}</div>`;
   const nota = (texto) => html`<span class="nota-campo">${texto}</span>`;
 
@@ -427,7 +427,7 @@ function pintarProductoEntradaSinFoco() {
   const costoEditable = editor || entrada.costoCambio || empaqueNuevo;
   const bloqueCosto = editorArriba ? '' : costoEditable ? html`
       <div class="campo"><label for="entrada-costo">Costo por ${compra}</label>
-        <div class="control"><span class="prefijo">$</span><input id="entrada-costo" value="${entrada.costoEditado || !p ? valorCampoDinero(costoEmpaqueEntrada(), 5) : ''}" placeholder="${valorCampoDinero(costoEmpaqueEntrada(), 2)}"></div></div>` : html`
+        <div class="control"><span class="prefijo">$</span><input id="entrada-costo" value="${entrada.costoEditado || !p ? valorCampoDineroOVacio(costoEmpaqueEntrada(), 5) : ''}" placeholder="${valorCampoDinero(costoEmpaqueEntrada(), 2)}"></div></div>` : html`
       <div class="dato"><span>Costo por ${compra} (último)</span><strong>${formatearDinero(costoEmpaqueEntrada(), { detalle: true })}</strong></div>`;
 
   cont.innerHTML = html`
@@ -458,9 +458,9 @@ function pintarProductoEntradaSinFoco() {
       ${!editorArriba && (editor || entrada.costoCambio) ? campoPrecio(!editor) : ''}
       <details class="desplegable" ${entrada.bonif ? 'open' : ''}>
         <summary class="fila t-pequeno">${seguro(icono('caja', 'icono-sm'))}<span class="crece">Bonificadas (gratis)</span>${seguro(icono('chevron-abajo', 'icono-sm chevron'))}</summary>
-        <div class="campo" style="padding-top:var(--e-2)"><label for="entrada-bonif">Unidades gratis</label>
+        <div class="campo" style="padding-top:var(--e-2)"><label for="entrada-bonif">Piezas gratis (sueltas, no cajas)</label>
           <div class="control"><input id="entrada-bonif" value="${entrada.bonif || ''}" placeholder="0"><span class="sufijo">${pluralUnidad(unidad, 2)}</span></div>
-          <span class="ayuda-campo">Suman al stock pero no al costo: bajan el costo promedio.</span></div>
+          <span class="ayuda-campo">Aquí van las piezas sueltas que llegaron gratis (por ejemplo, botellas), no las cajas: si regalaron una caja de 12, se anota 12. Suman al stock pero no al costo, y por eso bajan el costo promedio.</span></div>
       </details>
       ${p ? html`<details class="desplegable" ${entrada.variante ? 'open' : ''}>
         <summary class="fila t-pequeno">${seguro(icono('sabor', 'icono-sm'))}<span class="crece">Sabor o variante <span class="t-tenue">(opcional)</span></span>${seguro(icono('chevron-abajo', 'icono-sm chevron'))}</summary>
@@ -736,11 +736,12 @@ const accionesEntrada = {
 };
 
 async function guardarEntradaUI(boton) {
-  if (!tomarGuardado()) return; // ya hay un guardado en curso: se ignora el toque repetido
-  try { await guardarEntradaUIInterno(boton); } finally { soltarGuardado(); }
+  const ficha = tomarGuardado();
+  if (!ficha) return; // ya hay un guardado en curso: se ignora el toque repetido
+  try { await guardarEntradaUIInterno(boton, ficha); } finally { soltarGuardado(ficha, true); }
 }
 
-async function guardarEntradaUIInterno(boton) {
+async function guardarEntradaUIInterno(boton, ficha) {
   const error = (entrada.producto || entrada.nuevo) ? validarNuevo() : '';
   if (error) { mostrarDialogo({ titulo: 'Falta un dato', mensaje: error }); return; }
   const actual = lineaActualEntrada();
@@ -767,8 +768,8 @@ async function guardarEntradaUIInterno(boton) {
   let prep;
   try { prep = prepararEntrada({ lineas, fecha: entrada.fecha || obtenerFechaLocal() }); }
   catch (e) { mostrarDialogo({ titulo: 'Revisa la entrada', mensaje: e.message }); return; }
-  const r = await ejecutarOperacion(operacionGuardarTicket(prep), { boton, yaBloqueado: true, texto: 'Guardando la entrada…' });
-  soltarGuardado(); // el resumen y «Deshacer» pueden usar el candado de nuevo
+  const r = await ejecutarOperacion(operacionGuardarTicket(prep), { boton, ficha, texto: 'Guardando la entrada…' });
+  soltarGuardado(ficha); // el resumen y «Deshacer» pueden usar el candado de nuevo
   if (!r) return;
   const folios = prep.filas.map(f => f.folio);
   entrada.carrito = []; entrada.producto = null; entrada.nuevo = null;

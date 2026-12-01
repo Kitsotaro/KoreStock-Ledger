@@ -100,34 +100,49 @@ function crearSelectorProducto({ contenedor, conCinta = false, tipoSugeridos = '
 
 // Capa que bloquea TODA la pantalla mientras se guarda (v3.0.29): al cerrarse el
 // teclado el botón «Guardar» cambia de lugar y un segundo toque duplicaba el ticket.
-let guardandoAhora = false;
+// Siempre dice qué está pasando, y si tarda cambia el mensaje para que se note que sigue vivo.
+const ENFRIAMIENTO_GUARDADO_MS = 1200;
+let fichaGuardado = 0, guardandoAhora = false, temporizadorLento = null;
 function mostrarCapaGuardando(texto) {
   let capa = document.getElementById('capa-guardando');
   if (!capa) {
     capa = document.createElement('div');
     capa.id = 'capa-guardando'; capa.className = 'capa-guardando';
     capa.setAttribute('role', 'alert'); capa.setAttribute('aria-busy', 'true');
-    capa.innerHTML = '<div class="capa-guardando-caja"><span class="capa-guardando-rueda"></span><strong></strong><span>No cierres ni toques la pantalla.</span></div>';
+    capa.innerHTML = '<div class="capa-guardando-caja"><span class="capa-guardando-rueda"></span><strong></strong><span class="capa-guardando-nota"></span></div>';
     document.body.appendChild(capa);
   }
   capa.querySelector('strong').textContent = texto || 'Guardando…';
+  capa.querySelector('.capa-guardando-nota').textContent = 'Un momento, ya casi queda listo.';
   capa.hidden = false;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  clearTimeout(temporizadorLento);
+  temporizadorLento = setTimeout(() => {
+    const n = capa.querySelector('.capa-guardando-nota');
+    if (!capa.hidden && n) n.textContent = 'Sigue guardando; con la conexión a veces tarda un poco más. En cuanto termine te lo cuento.';
+  }, 4000);
 }
-function ocultarCapaGuardando() { const c = document.getElementById('capa-guardando'); if (c) c.hidden = true; }
+function ocultarCapaGuardando() { clearTimeout(temporizadorLento); const c = document.getElementById('capa-guardando'); if (c) c.hidden = true; }
 
-// Candado para los botones de guardar: devuelve false si ya hay un guardado en curso
-// (se ignora el toque repetido); si devuelve true, hay que llamar a soltarGuardado().
-function tomarGuardado() { if (guardandoAhora) return false; guardandoAhora = true; return true; }
-function soltarGuardado() { guardandoAhora = false; }
+// Candado para los botones de guardar: devuelve una ficha, o 0 si ya hay un guardado en curso
+// (el toque repetido se ignora). Hay que devolver la ficha a soltarGuardado().
+function tomarGuardado() { if (guardandoAhora) return 0; guardandoAhora = true; return ++fichaGuardado; }
+// Suelta el candado solo si la ficha sigue siendo la vigente. Con `enfriar`, espera un instante
+// antes de liberarlo para que un toque rezagado no entre justo al cerrarse la capa.
+function soltarGuardado(ficha, enfriar) {
+  if (ficha !== fichaGuardado) return;
+  const liberar = () => { if (ficha === fichaGuardado) guardandoAhora = false; };
+  if (enfriar) setTimeout(liberar, ENFRIAMIENTO_GUARDADO_MS); else liberar();
+}
 
 // Ejecuta una operación de la cola con el botón en «cargando» y, si falla,
 // ofrece reintentar sin perder nada (D35). Devuelve el resultado o null.
 // Solo una operación a la vez desde la pantalla: un segundo toque se ignora.
+// `opciones.ficha`: el candado ya lo tomó quien llama (guardar entrada / cobrar).
 async function ejecutarOperacion(op, opciones) {
-  const { boton = null, titulo = 'No se pudo guardar', texto = 'Guardando…' } = opciones || {};
-  const dueño = tomarGuardado();
-  if (!dueño && !(opciones && opciones.yaBloqueado)) return null;
+  const { boton = null, titulo = 'No se pudo guardar', texto = 'Guardando…', ficha: fichaDeQuienLlama = 0 } = opciones || {};
+  const ficha = fichaDeQuienLlama || tomarGuardado();
+  if (!ficha) { avisar('Sigo con lo anterior, dame un momentito.'); return null; }
   if (boton) { boton.classList.add('cargando'); boton.disabled = true; }
   mostrarCapaGuardando(texto);
   try {
@@ -146,6 +161,6 @@ async function ejecutarOperacion(op, opciones) {
   } finally {
     ocultarCapaGuardando();
     if (boton) { boton.classList.remove('cargando'); boton.disabled = false; }
-    if (dueño) soltarGuardado();
+    if (!fichaDeQuienLlama) soltarGuardado(ficha, true);
   }
 }

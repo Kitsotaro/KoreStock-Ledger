@@ -173,7 +173,7 @@ function filaStockHTML(p) {
     <summary class="fila-lista">
       ${stockUI.seleccionando ? html`<input type="checkbox" class="casilla-fila" data-accion="marcar" data-id="${p.idProducto}" ${seleccionado ? 'checked' : ''} aria-label="Seleccionar ${nombreProducto(p)}">` : ''}
       <div class="crece">
-        <div class="titulo recortar">${nombreProducto(p)}${p.estado === ESTADOS.OBSOLETO ? html` <span class="insignia">Obsoleto</span>` : ''}</div>
+        <div class="titulo t-desliza">${nombreProducto(p)}${p.estado === ESTADOS.OBSOLETO ? html` <span class="insignia">Obsoleto</span>` : ''}</div>
         <div class="sub">${p.sku} · ${describirCantidad(p.idProducto, e.stock)}</div>
         <div class="fila" style="gap:var(--e-2);margin-top:2px">
           <span class="mini-barra" aria-hidden="true"><span class="${sem.fondo}" style="width:${pct.toFixed(0)}%"></span></span>
@@ -209,7 +209,7 @@ function filaStockHTML(p) {
         <button type="button" class="boton boton-entrada boton-sm" data-accion="mas-entrada" data-id="${p.idProducto}">${seguro(icono('entrada', 'icono-sm'))}Entrada</button>
         ${tieneSabores ? html`<button type="button" class="boton boton-secundario boton-sm" data-accion="reasignar" data-id="${p.idProducto}">${seguro(icono('sabor', 'icono-sm'))}Repartir sabores</button>
         <button type="button" class="boton boton-secundario boton-sm" data-accion="quitar-sabor" data-id="${p.idProducto}">${seguro(icono('cerrar', 'icono-sm'))}Quitar sabor</button>` : ''}
-        <button type="button" class="boton boton-secundario boton-sm" data-accion="obsoleto" data-id="${p.idProducto}">${p.estado === ESTADOS.OBSOLETO ? 'Reactivar' : 'Marcar obsoleto'}</button>
+        <button type="button" class="boton ${p.estado === ESTADOS.OBSOLETO ? 'boton-secundario' : 'boton-peligro boton-obsoleto'} boton-sm" data-accion="obsoleto" data-id="${p.idProducto}">${p.estado === ESTADOS.OBSOLETO ? 'Reactivar' : 'Marcar obsoleto'}</button>
       </div>
     </div>
   </details>`;

@@ -135,7 +135,7 @@ function pintarResumenDashboard() {
   const gananciaAnt = est.verCostoPromedio ? calcularUtilidadCostoPromedio(movs, ant.inicio, ant.fin, filtro).utilidad : ra.utilidad;
   const bodega = false; // Antes Bodega ocultaba tendencia y rankings; ahora se ve todo en los tres modos (2026-10-23).
   const ranking = (claveDe, nombreDe, conUltimo) => rankingProductos(movs, est.inicio, est.fin, claveDe, filtro).slice(0, 5)
-    .map(x => html`<li class="fila-lista"><div class="crece"><div class="titulo recortar">${nombreDe(x.clave)}</div>
+    .map(x => html`<li class="fila-lista"><div class="crece"><div class="titulo t-desliza">${nombreDe(x.clave)}</div>
       <div class="sub">${formatearNumero(x.unidades)} ${pluralizar(x.unidades, 'unidad', 'unidades')}${conUltimo ? html` · último pedido ${x.ultimo === obtenerFechaLocal() ? 'hoy' : `hace ${diasEntre(x.ultimo, obtenerFechaLocal())} ${pluralizar(diasEntre(x.ultimo, obtenerFechaLocal()), 'día')}`}` : ''}</div></div>
       <div class="lado"><div class="monto">${formatearDinero(x.ventas)}</div><div class="sub">gana ${formatearDinero(x.utilidad)}</div></div></li>`);
   const rankProd = ranking(m => m.idProducto, id => nombreProducto(Almacen.producto(id), { conVariante: false }));
@@ -307,7 +307,7 @@ function filaGrupoHTML(g) {
   return html`<details class="desplegable">
     <summary class="fila-lista ${todoAnulado ? 'anulada' : ''}">
       <span class="insignia ${esVenta ? 'venta' : g.tipo === TIPOS_MOV.AJUSTE ? 'ajuste' : 'entrada'}">${etiquetaTipo}</span>
-      <div class="crece"><div class="titulo recortar">${g.lineas.length === 1 ? nombre1(g.lineas[0]) : `${g.lineas.length} productos`}${hayNuevo ? html` <span class="insignia nuevo">Nuevo</span>` : ''}${g.lineas.some(m => m.bonif > 0) ? html` <span class="insignia">+Bonif.</span>` : ''}</div>
+      <div class="crece"><div class="titulo t-desliza">${g.lineas.length === 1 ? nombre1(g.lineas[0]) : `${g.lineas.length} productos`}${hayNuevo ? html` <span class="insignia nuevo">Nuevo</span>` : ''}${g.lineas.some(m => m.bonif > 0) ? html` <span class="insignia">+Bonif.</span>` : ''}</div>
         <div class="sub">${formatearFechaCorta(g.fecha)} ${String(g.timestamp || '').slice(11, 16)} · ${g.clave}${cliente ? html` <span class="cliente-mov">${seguro(icono('persona', 'icono-sm'))}${cliente.nombre}</span>` : ''}${anuladas && !todoAnulado ? html` · ${anuladas} anulada${anuladas > 1 ? 's' : ''}` : ''}</div></div>
       <span class="monto">${g.tipo === TIPOS_MOV.AJUSTE ? textoAjusteGrupo(g) : formatearDinero(totalGrupo(g))}</span>
       ${seguro(icono('chevron-abajo', 'icono-sm chevron'))}
@@ -333,16 +333,16 @@ function lineaMovHTML(m, esVenta, nombre1) {
   const eq = m.unidPorEmpaque > 1 ? { nombre: m.empaqueMov, unidades: m.unidPorEmpaque } : (p ? Almacen.empaqueMayor(p.idProducto) : null);
   const n = eq ? eq.unidades : 0, emp = eq ? String(eq.nombre).toLowerCase() : '';
   const enEmp = (x) => `${formatearNumero(redondearCantidad(x / n))} ${pluralUnidad(emp, x / n)}`;
-  const celda = (ic, arriba, abajo, titulo, clase) => html`<button type="button" class="dato-mov ${clase || ''}" data-accion="significado" data-texto="${titulo}" title="${titulo}">${seguro(icono(ic, 'icono-sm'))}<span class="dato-lineas"><span class="recortar">${arriba}</span>${abajo ? html`<span class="recortar sub-dato">${abajo}</span>` : ''}</span></button>`;
+  const celda = (ic, arriba, abajo, titulo, clase) => html`<button type="button" class="dato-mov ${clase || ''}" data-accion="significado" data-texto="${titulo}" title="${titulo}">${seguro(icono(ic, 'icono-sm'))}<span class="dato-lineas"><span class="t-desliza">${arriba}</span>${abajo ? html`<span class="t-desliza sub-dato">${abajo}</span>` : ''}</span></button>`;
   const vacio = html`<span></span>`;
   const margen = esVenta && m.totalVenta ? Math.round((dineroANumero(m.utilidad || 0) / dineroANumero(m.totalVenta)) * 100) : null;
   const precioEmp = n ? multiplicarDinero(m.precioUnit || 0, n) : 0, costoEmp = n ? multiplicarDinero(m.costoUnit || 0, n) : 0;
   const hora = String(m.timestamp || '').slice(0, 16);
   const capturaOtroDia = hora && hora.slice(0, 10) !== m.fecha;
-  const meta = (ic, texto, titulo) => html`<span class="dato-mov" title="${titulo}">${seguro(icono(ic, 'icono-sm'))}<span class="recortar">${texto}</span></span>`;
+  const meta = (ic, texto, titulo) => html`<span class="dato-mov" title="${titulo}">${seguro(icono(ic, 'icono-sm'))}<span class="t-desliza">${texto}</span></span>`;
   return html`<div class="linea-mov ${esMovValido(m) ? '' : 'anulada'}">
     <div class="crece">
-      <div class="t-pequeno t-fuerte">${nombre1(m)}${m.variante ? html` · ${m.variante}` : ''}${m.productoNuevo === 'SI' ? html` <span class="insignia nuevo">Nuevo</span>` : ''}${esMovValido(m) ? '' : html` <span class="insignia anulada">Anulada</span>`}</div>
+      <div class="t-pequeno t-fuerte t-desliza">${nombre1(m)}${m.variante ? html` · ${m.variante}` : ''}${m.productoNuevo === 'SI' ? html` <span class="insignia nuevo">Nuevo</span>` : ''}${esMovValido(m) ? '' : html` <span class="insignia anulada">Anulada</span>`}</div>
       <div class="datos-mov">
         ${celda('caja', n ? enEmp(q) : `${formatearNumero(q)} ${pluralUnidad(unidad, q)}`, n ? `${formatearNumero(q)} ${pluralUnidad(unidad, q)}` : '', n ? `Cantidad: en ${pluralUnidad(emp, 2)} y en ${pluralUnidad(unidad, 2)}` : 'Cantidad')}
         ${esVenta ? celda('tendencia', formatearDinero(m.utilidad || 0), margen === null ? '' : `${margen}% margen`, 'Ganancia de esta venta y su margen (ganancia ÷ cobrado)', (m.utilidad || 0) < 0 ? 't-peligro' : 't-exito')

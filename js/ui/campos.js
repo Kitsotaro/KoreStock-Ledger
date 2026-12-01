@@ -54,6 +54,12 @@ function valorCampoDinero(d, decimales) {
   return dineroANumero(redondearDinero(d || 0, decimales ?? 2)).toFixed(decimales ?? 2);
 }
 
+// Igual que valorCampoDinero, pero un cero se deja VACÍO para que se vea el placeholder
+// y no haya que borrar «0.00» antes de escribir (solo presentación: no cambia ningún valor).
+function valorCampoDineroOVacio(d, decimales) {
+  return dineroANumero(d || 0) === 0 ? '' : valorCampoDinero(d, decimales);
+}
+
 // Reloj de captura (heredado de la v2): la hora exacta con la que se
 // guardará el registro, visible junto a la fecha en Venta y Entrada.
 setInterval(() => {

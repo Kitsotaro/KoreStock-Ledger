@@ -44,3 +44,7 @@
 .boton-info:hover { color: var(--primario); background: var(--superficie-2); }
 .boton.boton-aviso { background: var(--aviso); color: #fff; border-color: transparent; }
 :root[data-tema="oscuro"] .boton.boton-aviso { color: #1A0D04; }
+
+/* «Marcar obsoleto»: rojo llamativo, para que no pase desapercibido */
+.boton-obsoleto { background: var(--peligro); color: #fff; font-weight: var(--peso-fuerte); box-shadow: 0 0 0 2px color-mix(in srgb, var(--peligro) 25%, transparent); }
+:root[data-tema="oscuro"] .boton-obsoleto { color: #3D0A06; }

@@ -2,7 +2,11 @@
 
 ## v3.0.29 — (en revisión, solo rama de preview)
 
-- Guardar entrada y Cobrar venta: pantalla de «Guardando…» que bloquea todo mientras se graba, y candado desde el primer toque para que un segundo toque (por ejemplo al bajar el teclado) ya no duplique el ticket. No toca ningún cálculo.
+- Guardar entrada, Cobrar venta y el resto de las escrituras: pantalla de «Guardando…» que bloquea todo mientras se graba, con un texto que cuenta qué pasa (y cambia si tarda), más un candado desde el primer toque con un pequeño enfriamiento. Un segundo toque (por ejemplo al bajar el teclado) ya no duplica el ticket.
+- Títulos de Stock y del Dashboard: una sola línea que se desliza con el dedo, con degradado donde hay más texto y regreso suave al inicio. La tarjeta ya no se ensancha ni esconde botones.
+- Producto nuevo: aviso azul más claro («digitar… dentro de cada recuadro»), «unidad mínima al vender» explicada mejor, y costo/precio vacíos con placeholder en vez de «0.00».
+- Bodega: «Marcar obsoleto» en rojo llamativo. Bonificadas: texto aclarado («piezas sueltas, no cajas»).
+- No se tocó ningún cálculo. Lo pendiente quedó en ideas.md.
 
 ## v3.0.28 — 2026-11-04
 
