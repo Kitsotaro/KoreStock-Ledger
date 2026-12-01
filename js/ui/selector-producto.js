@@ -98,23 +98,54 @@ function crearSelectorProducto({ contenedor, conCinta = false, tipoSugeridos = '
   return { input, refrescar: pintarCinta, marcar, enfocar: () => input.focus() };
 }
 
+// Capa que bloquea TODA la pantalla mientras se guarda (v3.0.29): al cerrarse el
+// teclado el botón «Guardar» cambia de lugar y un segundo toque duplicaba el ticket.
+let guardandoAhora = false;
+function mostrarCapaGuardando(texto) {
+  let capa = document.getElementById('capa-guardando');
+  if (!capa) {
+    capa = document.createElement('div');
+    capa.id = 'capa-guardando'; capa.className = 'capa-guardando';
+    capa.setAttribute('role', 'alert'); capa.setAttribute('aria-busy', 'true');
+    capa.innerHTML = '<div class="capa-guardando-caja"><span class="capa-guardando-rueda"></span><strong></strong><span>No cierres ni toques la pantalla.</span></div>';
+    document.body.appendChild(capa);
+  }
+  capa.querySelector('strong').textContent = texto || 'Guardando…';
+  capa.hidden = false;
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+function ocultarCapaGuardando() { const c = document.getElementById('capa-guardando'); if (c) c.hidden = true; }
+
+// Candado para los botones de guardar: devuelve false si ya hay un guardado en curso
+// (se ignora el toque repetido); si devuelve true, hay que llamar a soltarGuardado().
+function tomarGuardado() { if (guardandoAhora) return false; guardandoAhora = true; return true; }
+function soltarGuardado() { guardandoAhora = false; }
+
 // Ejecuta una operación de la cola con el botón en «cargando» y, si falla,
 // ofrece reintentar sin perder nada (D35). Devuelve el resultado o null.
+// Solo una operación a la vez desde la pantalla: un segundo toque se ignora.
 async function ejecutarOperacion(op, opciones) {
-  const { boton = null, titulo = 'No se pudo guardar' } = opciones || {};
+  const { boton = null, titulo = 'No se pudo guardar', texto = 'Guardando…' } = opciones || {};
+  const dueño = tomarGuardado();
+  if (!dueño && !(opciones && opciones.yaBloqueado)) return null;
   if (boton) { boton.classList.add('cargando'); boton.disabled = true; }
+  mostrarCapaGuardando(texto);
   try {
     for (;;) {
       try {
         const r = await ColaEscritura.ejecutar(op);
         return r !== undefined ? r : (op.contexto.resultado !== undefined ? op.contexto.resultado : true);
       } catch (e) {
+        ocultarCapaGuardando();
         if (e.sinConexion) { mostrarDialogo({ titulo: 'Sin conexión', mensaje: e.message }); return null; }
         const otraVez = await confirmar({ titulo, mensaje: `${e.message}\n\nNo se perdió nada: puedes intentarlo de nuevo.`, textoConfirmar: 'Reintentar', textoCancelar: 'Ahora no' });
         if (!otraVez) return null;
+        mostrarCapaGuardando(texto);
       }
     }
   } finally {
+    ocultarCapaGuardando();
     if (boton) { boton.classList.remove('cargando'); boton.disabled = false; }
+    if (dueño) soltarGuardado();
   }
 }

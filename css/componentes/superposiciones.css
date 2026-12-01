@@ -153,3 +153,13 @@ html { scrollbar-gutter: stable; }
 html.sin-desplazar { overflow: hidden; }
 .separador-panel { border: 0; border-top: 1px solid var(--borde); margin: var(--e-1) var(--e-3); }
 .selector-tres .ranura:nth-child(1), .selector-tres .ranura:nth-child(2) { padding-left: 6px; }
+
+/* Capa que bloquea la pantalla mientras se guarda (evita dobles toques) */
+.capa-guardando { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; background: var(--velo); cursor: wait; touch-action: none; }
+.capa-guardando[hidden] { display: none; }
+.capa-guardando-caja { display: grid; justify-items: center; gap: var(--e-2); padding: var(--e-5) var(--e-6); border-radius: var(--r-md); background: var(--superficie); box-shadow: var(--sombra-2, 0 8px 24px rgba(0,0,0,.25)); text-align: center; max-width: 18rem; }
+.capa-guardando-caja strong { font-size: var(--t-lg); color: var(--texto); }
+.capa-guardando-caja span:last-child { font-size: var(--t-sm); color: var(--texto-2); }
+.capa-guardando-rueda { width: 2rem; height: 2rem; border-radius: 50%; border: 3px solid var(--primario); border-right-color: transparent; animation: girar-guardando .8s linear infinite; }
+@keyframes girar-guardando { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .capa-guardando-rueda { animation-duration: 2s; } }

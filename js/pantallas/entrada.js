@@ -736,6 +736,11 @@ const accionesEntrada = {
 };
 
 async function guardarEntradaUI(boton) {
+  if (!tomarGuardado()) return; // ya hay un guardado en curso: se ignora el toque repetido
+  try { await guardarEntradaUIInterno(boton); } finally { soltarGuardado(); }
+}
+
+async function guardarEntradaUIInterno(boton) {
   const error = (entrada.producto || entrada.nuevo) ? validarNuevo() : '';
   if (error) { mostrarDialogo({ titulo: 'Falta un dato', mensaje: error }); return; }
   const actual = lineaActualEntrada();
@@ -762,7 +767,8 @@ async function guardarEntradaUI(boton) {
   let prep;
   try { prep = prepararEntrada({ lineas, fecha: entrada.fecha || obtenerFechaLocal() }); }
   catch (e) { mostrarDialogo({ titulo: 'Revisa la entrada', mensaje: e.message }); return; }
-  const r = await ejecutarOperacion(operacionGuardarTicket(prep), { boton });
+  const r = await ejecutarOperacion(operacionGuardarTicket(prep), { boton, yaBloqueado: true, texto: 'Guardando la entrada…' });
+  soltarGuardado(); // el resumen y «Deshacer» pueden usar el candado de nuevo
   if (!r) return;
   const folios = prep.filas.map(f => f.folio);
   entrada.carrito = []; entrada.producto = null; entrada.nuevo = null;

@@ -372,6 +372,11 @@ function cambiarUnidadVenta(cambio) {
 }
 
 async function cobrarVenta(boton) {
+  if (!tomarGuardado()) return; // ya hay un guardado en curso: se ignora el toque repetido
+  try { await cobrarVentaInterno(boton); } finally { soltarGuardado(); }
+}
+
+async function cobrarVentaInterno(boton) {
   const actual = lineaActualVenta();
   const lineas = venta.carrito.concat(actual ? [actual] : []);
   if (!lineas.length) return;
@@ -387,7 +392,8 @@ async function cobrarVenta(boton) {
     if (!seguir) return;
   }
   const op = operacionGuardarTicket(prep);
-  const r = await ejecutarOperacion(op, { boton });
+  const r = await ejecutarOperacion(op, { boton, yaBloqueado: true, texto: 'Guardando la venta…' });
+  soltarGuardado(); // el resumen y «Deshacer» pueden usar el candado de nuevo
   if (!r) return;
   const folios = prep.filas.map(f => f.folio);
   venta.carrito = []; venta.producto = null; venta.idCliente = null; venta.selector.marcar(null);

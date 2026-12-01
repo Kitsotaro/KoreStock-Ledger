@@ -1,5 +1,9 @@
 # Changelog — KoreStock Ledger
 
+## v3.0.29 — (en revisión, solo rama de preview)
+
+- Guardar entrada y Cobrar venta: pantalla de «Guardando…» que bloquea todo mientras se graba, y candado desde el primer toque para que un segundo toque (por ejemplo al bajar el teclado) ya no duplique el ticket. No toca ningún cálculo.
+
 ## v3.0.28 — 2026-11-04
 
 - «Actualizar base de datos»: ahora pide confirmación con un mensaje claro (Aceptar / Cancelar), muestra una notificación con animación mientras trabaja y otra al terminar (o si algo falla). La nube de la barra superior también gira mientras se actualiza.
