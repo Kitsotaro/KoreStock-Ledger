@@ -1,7 +1,7 @@
 # Checklist KoreStock — ronda vigente
 
 **Rama de preview:** `ccr-34bfec09-2jg3x4` → https://ccr-34bfec09-2jg3x4.korestock.pages.dev
-**Ronda:** 2 (v3.0.29, segunda tanda)
+**Ronda:** 2 (v3.0.29, segunda tanda) — fusionada a main el 2026-12-01
 
 > **Formato de este documento (siempre):**
 > 1. Aquí va **solo lo que Kitso necesita verificar en esta ronda**. Lo ya revisado pasa a `checklist-historico.md`, marcado como obsoleto.

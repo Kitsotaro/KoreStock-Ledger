@@ -1,16 +1,33 @@
 # Changelog — KoreStock Ledger
 
-## v3.0.29 — (en revisión, solo rama de preview)
+## v3.0.29 — 2026-12-01
 
-- Guardar entrada, Cobrar venta y el resto de las escrituras: pantalla de «Guardando…» que bloquea todo mientras se graba, con un texto que cuenta qué pasa (y cambia si tarda), más un candado desde el primer toque con un pequeño enfriamiento. Un segundo toque (por ejemplo al bajar el teclado) ya no duplica el ticket.
-- Títulos de Stock y del Dashboard: una sola línea que se desliza con el dedo, con degradado donde hay más texto y regreso suave al inicio. La tarjeta ya no se ensancha ni esconde botones.
-- Producto nuevo: aviso azul más claro («digitar… dentro de cada recuadro»), «unidad mínima al vender» explicada mejor, y costo/precio vacíos con placeholder en vez de «0.00».
-- Bodega: «Marcar obsoleto» en rojo llamativo. Bonificadas: texto aclarado («piezas sueltas, no cajas»).
-- Todos los campos: el cero se muestra como placeholder gris; al escribir y volver a tocar no se limpia, y al borrar todo vuelve el cero.
-- Venta y Entrada en lote: con la lista armada y otro producto a medias, el botón verde es «Agregar al ticket / a la factura» (con «Cancelar este producto»); «Cobrar / Guardar» vuelve al terminar y toma solo lo de la lista.
-- Stock: «Reactivar» en naranja; «Quitar empaque» explicado (no borra el producto; para eso, «Marcar obsoleto»).
-- Título deslizable en el selector de producto, tickets, Gastos, Combustible, Clientes y Panorama.
-- No se tocó ningún cálculo. Lo pendiente quedó en ideas.md y checklist-korestock.md.
+Tanda de correcciones de interfaz y de protección contra doble toque. **No se tocó ningún cálculo** (dinero, costos, stock, márgenes): las 97 pruebas de cálculo siguen pasando igual.
+
+### Guardar sin duplicados
+- Entrada, venta y el resto de las escrituras (anular, editar en Stock, gastos, combustible, clientes, presentaciones): al tocar «Guardar» o «Cobrar» aparece al instante una pantalla de «Guardando…» que bloquea todo, con un texto que cuenta qué pasa y que cambia si tarda más de 4 segundos.
+- Candado desde el primer toque, con un enfriamiento de 1.2 s: un segundo toque (por ejemplo al bajar el teclado) ya no duplica el ticket. Si algo falla, se ofrece reintentar sin perder nada; sin conexión, aviso claro y sin pantalla congelada.
+
+### Venta y Entrada en lote
+- Con la lista armada y otro producto a medias, el botón verde pasa a «Agregar al ticket» (en Entrada, «Agregar a la factura»), con «Cancelar este producto» debajo. «Cobrar» / «Guardar entrada» vuelve cuando no hay producto a medias y toma solo lo que está en la lista. La venta rápida de un solo producto sigue igual.
+
+### Campos
+- El cero se muestra como placeholder gris en todos los campos: al tocarlo no hay nada que borrar, si se escribe algo y se vuelve a tocar no se limpia, y al borrar todo vuelve el cero. Un campo vacío se lee como 0, igual que antes.
+- Producto nuevo: el aviso azul invita a digitar los datos dentro de cada recuadro; «¿Cuál es la unidad mínima al vender?» explica que va la pieza suelta (huevo, lata, botella) y no la caja; costo y precio salen vacíos con placeholder en vez de «0.00».
+- Bonificadas: el texto aclara que van piezas sueltas, no cajas.
+
+### Textos largos
+- Nuevo título deslizable (`js/ui/titulo-deslizable.js`): una sola línea que se arrastra con el dedo para leer todo, con degradado donde hay más texto y regreso suave al inicio a los 1.5 s. Inspirado en el componente de títulos de Zeghi.
+- Aplicado en Stock, Dashboard (incluida la línea de datos de cada movimiento), selector de producto, tickets de Venta y Entrada, Gastos, Combustible, Clientes y Panorama.
+- Dashboard: la tarjeta expandida ya no se ensancha ni esconde botones como «Anular» con conceptos muy largos.
+
+### Bodega
+- «Marcar obsoleto» en rojo llamativo; «Reactivar» en naranja.
+- «Quitar empaque» se explica mejor: el botón dice «Quitar solo el empaque», y el aviso aclara que el producto no se borra y que, para que deje de aparecer, lo indicado es «Marcar obsoleto».
+
+### Pendiente (no incluido a propósito)
+- Bonificaciones en cajas o unidades, precio por caja al cambiar precio, huevos en cartones de 30 e identificador único por ticket: tocan cálculos o el guardado y esperan auditoría y confirmación. Quedaron en `ideas.md`.
+- Documentos de revisión: `checklist-korestock.md` (ronda vigente) y `checklist-historico.md`.
 
 ## v3.0.28 — 2026-11-04
 
