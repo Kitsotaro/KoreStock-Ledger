@@ -168,19 +168,23 @@ function confirmarImportacion(a) {
 }
 
 async function ejecutarImportacion(a) {
+  // Un solo candado para toda la importación: la venta se prepara DESPUÉS de guardar las entradas
+  // (usa su stock y costo), así que no se puede armar una lista de operaciones por adelantado.
+  const ficha = tomarGuardado();
+  if (!ficha) { avisar('Sigo con lo anterior, dame un momentito.'); return; }
   try {
     if (a.entradas.length) {
       const prep = prepararEntrada({ lineas: a.entradas });
-      const r = await ejecutarOperacion(operacionGuardarTicket(prep), { titulo: 'No se pudo importar' });
+      const r = await ejecutarOperacion(operacionGuardarTicket(prep), { titulo: 'No se pudo importar', ficha });
       if (!r) return;
     }
     if (a.ventas.length) {
       const prep = prepararVenta({ lineas: a.ventas, permitirNegativo: true });
-      const r = await ejecutarOperacion(operacionGuardarTicket(prep), { titulo: 'No se pudieron importar las ventas' });
+      const r = await ejecutarOperacion(operacionGuardarTicket(prep), { titulo: 'No se pudieron importar las ventas', ficha });
       if (!r) return;
     }
     avisar(`Importación lista: ${a.entradas.length + a.ventas.length} movimientos.`);
   } catch (e) {
     mostrarDialogo({ titulo: 'No se pudo importar', mensaje: e.message });
-  }
+  } finally { soltarGuardado(ficha, true); }
 }
