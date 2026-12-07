@@ -168,3 +168,25 @@ prueba('respuesta que no es JSON = error del servidor, no «sin autorización»'
     igual(await Sesion.verificarAcceso('a@b.com', 't'), 'autorizado');
   } finally { globalThis.fetch = fetchOriginal; Sesion.modoDemo = true; }
 });
+
+prueba('ajuste: solo se da por registrado si su folio aparece en LOG_TRANS al leer de vuelta', async () => {
+  if (!hayBasePrueba()) return;
+  await abrirBasePruebaV3(false);
+  const p = productoPor('Churritos');
+  const antes = Almacen.stock(p.idProducto);
+  // Caso feliz: se graba, se lee de vuelta y el stock cambia.
+  const prep = prepararAjuste(p.idProducto, antes + 2);
+  await ColaEscritura.ejecutar(operacionGuardarTicket(prep));
+  igual(Almacen.stock(p.idProducto), antes + 2, 'el ajuste cambia el stock');
+  const filas = await Hoja.leer(Almacen.baseId, 'LOG_TRANS!A2:' + ultimaLetra('LOG_TRANS'));
+  verdadero(filas.some(f => String(f[indiceColumna('LOG_TRANS', 'folio')]) === prep.filas[0].folio), 'el folio AJ- está en la hoja');
+  // Google «acepta» pero no guarda: la operación falla y el stock local NO cambia.
+  const motorAgregar = MotorDemo.agregar;
+  MotorDemo.agregar = async () => ({ primeraFila: 9999, ultimaFila: 9999 });
+  const prep2 = prepararAjuste(p.idProducto, antes + 5);
+  let error = null;
+  try { await ColaEscritura.ejecutar(operacionGuardarTicket(prep2)); } catch (e) { error = e; }
+  MotorDemo.agregar = motorAgregar;
+  verdadero(error && /problema al registrar con Google/.test(error.message), 'avisa el problema con Google');
+  igual(Almacen.stock(p.idProducto), antes + 2, 'sin movimiento grabado, el stock no cambia');
+});

@@ -501,21 +501,20 @@ function editarProducto(idProducto) {
       const contado = conteoEscrito(c.el);
       const dif = contado === null ? 0 : redondearCantidad(contado - Almacen.stock(p.idProducto));
       if (dif && !(await confirmar({ titulo: 'Ajustar con conteo físico', mensaje: `${textoDiferenciaConteo(p, dif)}\n\nSe registra como ajuste (no es venta ni compra) y se puede anular desde Dashboard.`, textoConfirmar: 'Sí, ajustar' }))) return;
-      let op, opEmpaques;
+      let op, opEmpaques, prep = null;
       try {
         op = operacionActualizarProducto(p.idProducto, cambios);
         opEmpaques = operacionRenombrarEquivalencias(empaquesProducto.map(x => ({ idEquiv: x.idEquiv, nombre: v(`#ed-emp-${x.idEquiv}`) })));
       } catch (e) { mostrarDialogo({ titulo: 'No se puede guardar', mensaje: e.message }); return; }
-      const r = await ejecutarOperacion(op, { boton: $('.acciones .boton-primario', c.el) });
-      if (!r) return;
-      if (opEmpaques && !(await ejecutarOperacion(opEmpaques, { boton: $('.acciones .boton-primario', c.el) }))) return;
       if (dif) {
-        let prep;
         try { prep = prepararAjuste(p.idProducto, contado); } catch (e) { mostrarDialogo({ titulo: 'No se puede ajustar', mensaje: e.message }); return; }
-        const ra = await ejecutarOperacion(operacionGuardarTicket(prep), { boton: $('.acciones .boton-primario', c.el) });
-        if (!ra) return;
       }
-      c.cerrar(); avisar(dif ? `Guardado y ajustado: ${dif > 0 ? '+' : '−'}${describirCantidad(p.idProducto, Math.abs(dif))}.` : r.skuCambio ? `Guardado. Código nuevo: ${r.producto.sku}` : 'Producto guardado.');
+      // Una sola secuencia con un solo candado: producto → empaques → ajuste (el ajuste se verifica en LOG_TRANS).
+      const ops = [op]; if (opEmpaques) ops.push(opEmpaques); if (prep) ops.push(operacionGuardarTicket(prep));
+      const rs = await ejecutarOperaciones(ops, { boton: $('.acciones .boton-primario', c.el) });
+      if (!rs) return;
+      const r = rs[0];
+      c.cerrar(); avisar(dif ? `Registro del ajuste exitoso: ${dif > 0 ? '+' : '−'}${describirCantidad(p.idProducto, Math.abs(dif))}.` : r.skuCambio ? `Guardado. Código nuevo: ${r.producto.sku}` : 'Producto guardado.');
     } }],
     alMontar: (hoja) => {
       prepararCampoNumerico($('#ed-costo', hoja), { decimales: 5 });

@@ -144,11 +144,29 @@ function prepararEntrada({ lineas, fecha }) {
 // historial → catálogo/precios → equivalencias. Si falla a medias, al
 // reintentar sigue desde el paso pendiente (no duplica el historial).
 function operacionGuardarTicket(prep) {
+  // Los ajustes solo se dan por registrados cuando se LEE de vuelta su folio en LOG_TRANS (Google
+  // pudo no haber guardado nada aunque no diera error). Si la lectura confirma que falta, se vuelve a
+  // agregar al reintentar; si la lectura misma falla, el reintento solo vuelve a verificar (sin duplicar).
+  let agregado = false;
   const pasoHistorial = {
     nombre: 'historial',
     fn: async (ctx) => {
-      const r = await Hoja.agregar(Almacen.baseId, 'LOG_TRANS', prep.filas.map(f => objetoAFila('LOG_TRANS', f, true)));
-      prep.filas.forEach((f, i) => { f._fila = r.primeraFila + i; });
+      const verificar = prep.tipo === TIPOS_MOV.AJUSTE;
+      if (!agregado) {
+        const r = await Hoja.agregar(Almacen.baseId, 'LOG_TRANS', prep.filas.map(f => objetoAFila('LOG_TRANS', f, true)));
+        if (verificar) agregado = true;
+        prep.filas.forEach((f, i) => { f._fila = r.primeraFila ? r.primeraFila + i : null; });
+      }
+      if (verificar) {
+        let hojaFolios;
+        try { hojaFolios = await Hoja.leer(Almacen.baseId, `LOG_TRANS!A2:${ultimaLetra('LOG_TRANS')}`); }
+        catch (e) { throw new Error('Hay un problema al registrar con Google'); }
+        const col = indiceColumna('LOG_TRANS', 'folio');
+        const filaDe = new Map();
+        hojaFolios.forEach((fila, i) => { const f = String((fila && fila[col]) || '').trim(); if (f) filaDe.set(f, i + 2); });
+        if (!prep.filas.every(f => filaDe.has(String(f.folio)))) { agregado = false; throw new Error('Hay un problema al registrar con Google'); }
+        prep.filas.forEach(f => { f._fila = filaDe.get(String(f.folio)); });
+      }
       Almacen.agregarFilas('LOG_TRANS', prep.filas);
       ctx.resultado = prep.resumen;
     }

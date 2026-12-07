@@ -135,6 +135,24 @@ function soltarGuardado(ficha, enfriar) {
   if (enfriar) setTimeout(liberar, ENFRIAMIENTO_GUARDADO_MS); else liberar();
 }
 
+// Varias operaciones seguidas de un mismo flujo (p. ej. guardar producto + ajuste): el candado se toma
+// UNA vez para toda la secuencia. Antes cada una lo tomaba y soltaba con enfriamiento de 1,2 s, así que la
+// segunda caía en «dame un momentito», no se ejecutaba y el ajuste nunca se grababa.
+// Devuelve la lista de resultados, o null si alguna no se completó.
+async function ejecutarOperaciones(ops, opciones) {
+  const ficha = tomarGuardado();
+  if (!ficha) { avisar('Sigo con lo anterior, dame un momentito.'); return null; }
+  try {
+    const resultados = [];
+    for (const op of ops) {
+      const r = await ejecutarOperacion(op, Object.assign({}, opciones, { ficha }));
+      if (!r) return null;
+      resultados.push(r);
+    }
+    return resultados;
+  } finally { soltarGuardado(ficha, true); }
+}
+
 // Ejecuta una operación de la cola con el botón en «cargando» y, si falla,
 // ofrece reintentar sin perder nada (D35). Devuelve el resultado o null.
 // Solo una operación a la vez desde la pantalla: un segundo toque se ignora.

@@ -75,11 +75,11 @@ function abrirQuitarSabor(idProducto) {
       if (!ok) return;
       let prep;
       try { prep = prepararQuitarSabor(p.idProducto, sabor); } catch (err) { avisar(err.message); return; }
-      const r = await ejecutarOperacion(operacionGuardarTicket(prep));
-      if (!r) return;
-      if (normalizarIdentidad(Almacen.producto(p.idProducto).variante) === normalizarIdentidad(sabor)) {
-        try { await ejecutarOperacion(operacionActualizarProducto(p.idProducto, { variante: '' })); } catch (err) { avisar(err.message); }
-      }
+      const ops = [operacionGuardarTicket(prep)];
+      try {
+        if (normalizarIdentidad(Almacen.producto(p.idProducto).variante) === normalizarIdentidad(sabor)) ops.push(operacionActualizarProducto(p.idProducto, { variante: '' }));
+      } catch (err) { avisar(err.message); return; }
+      if (!(await ejecutarOperaciones(ops))) return;
       control.cerrar();
       avisar(`Sabor «${sabor}» quitado.`);
     }))

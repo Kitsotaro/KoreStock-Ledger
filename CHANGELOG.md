@@ -1,5 +1,14 @@
 # Changelog — KoreStock Ledger
 
+## v3.0.30 — 2026-12-07
+
+Corrección crítica: el ajuste por conteo físico (Stock → Editar producto) no se grababa. **No se tocó ningún cálculo.**
+
+- **Causa:** el candado anti doble toque de v3.0.29 seguía tomado 1,2 s tras guardar el producto, así que el ajuste, que corre justo después, caía en «Sigo con lo anterior, dame un momentito» y se descartaba sin grabar. Lo mismo ocurría al quitar un sabor.
+- **Arreglo:** las operaciones encadenadas de un mismo flujo toman el candado una sola vez (`ejecutarOperaciones`).
+- **Verificación:** un ajuste solo se da por registrado si su folio AJ- aparece al leer LOG_TRANS de vuelta. Si no, el aviso es «Hay un problema al registrar con Google», el stock local no cambia y se puede reintentar sin duplicar.
+- Prueba nueva de regresión (98 pruebas correctas).
+
 ## v3.0.29 — 2026-12-01
 
 Tanda de correcciones de interfaz y de protección contra doble toque. **No se tocó ningún cálculo** (dinero, costos, stock, márgenes): las 97 pruebas de cálculo siguen pasando igual.
